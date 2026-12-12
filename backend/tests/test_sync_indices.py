@@ -13,6 +13,7 @@ Nifty Energy,18-09-2026,37900,38000,37800,37935.2,-285.4,-0.75,20000000,1500,12.
 Nifty Realty,18-09-2026,860,865,845,848.5,-23.6,-2.70,10000000,800,40.3,4.2,0.3
 Nifty Financial Services,18-09-2026,26900.2,27150.8,26810.4,27055.35,132.4,0.49,45000000,5200.6,16.8,3.9,1.1
 Nifty Midcap Select,18-09-2026,12450.6,12520.3,12410.2,12488.9,38.3,0.31,28000000,2900.4,24.6,4.8,0.9
+Nifty Midcap 100,18-09-2026,54100.2,54320.8,53950.4,54210.5,195.3,0.36,60000000,7500.2,31.5,4.9,1.0
 """
 
 
@@ -21,6 +22,7 @@ def test_parse_keeps_only_sectoral_indices_with_display_names():
     assert sorted(df["index_name"]) == sorted(NSE_INDICES)
     assert "Nifty 50" not in set(df["index_name"])
     assert list(df.columns) == ["date", "index_name", "open", "high", "low", "close"]
+    assert "NIFTY MIDCAP 100" in set(df["index_name"])
 
 
 def test_parse_values_dates_and_case_insensitive_match():
