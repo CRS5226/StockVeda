@@ -24,7 +24,6 @@ INDICES = {
     "SENSEX":      "^BSESN",
     "NIFTY IT":    "^CNXIT",
     "NIFTY PHARMA": "^CNXPHARMA",
-    "NIFTY MIDCAP 100": "^NSEMDCP50",
     "NIFTY SMALLCAP 250": "NIFTYSMLCAP250.NS",
 }
 
@@ -42,6 +41,7 @@ NSE_INDICES = {
     "NIFTY REALTY": "Nifty Realty",
     "NIFTY FINANCIAL SERVICES": "Nifty Financial Services",
     "NIFTY MIDCAP SELECT": "Nifty Midcap Select",
+    "NIFTY MIDCAP 100": "Nifty Midcap 100",
 }
 
 
