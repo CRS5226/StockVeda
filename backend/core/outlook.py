@@ -49,11 +49,17 @@ def compute_outlook(df: pd.DataFrame) -> dict:
     # ── Component scores ─────────────────────────────────────────────────────────
 
     # RSI: oversold = bullish, overbought = bearish
-    if rsi_val < 30:   rsi_score = 2
-    elif rsi_val < 45: rsi_score = 1
-    elif rsi_val < 55: rsi_score = 0
-    elif rsi_val < 70: rsi_score = -1
-    else:              rsi_score = -2
+    if rsi_val < 30:
+        rsi_score = 2
+    elif rsi_val < 45:
+        rsi_score = 1
+    elif rsi_val < 55:
+        rsi_score = 0
+    elif rsi_val < 70:
+        rsi_score = -1
+    else:
+        rsi_score = -2
+
 
     # MACD histogram: crossover or direction
     macd_score = 0.0
@@ -93,11 +99,17 @@ def compute_outlook(df: pd.DataFrame) -> dict:
     total = rsi_score + macd_score + sma20_score + sma50_score + vol_score + pat_score
     total = round(max(-8.0, min(8.0, total)), 1)
 
-    if total >= 4:    label = "Bullish"
-    elif total >= 2:  label = "Mild Bullish"
-    elif total >= -1: label = "Neutral"
-    elif total >= -3: label = "Mild Bearish"
-    else:             label = "Bearish"
+    if total >= 4:
+        label = "Bullish"
+    elif total >= 2:
+        label = "Mild Bullish"
+    elif total >= -1:
+        label = "Neutral"
+    elif total >= -3:
+        label = "Mild Bearish"
+    else:
+        label = "Bearish"
+
 
     # ── Historical pattern win-rate stats ─────────────────────────────────────
     pattern_stats: list[dict] = []
@@ -117,12 +129,15 @@ def compute_outlook(df: pd.DataFrame) -> dict:
 
     # Current context: SMA200 trend + RSI half (above/below 50)
     def _current_sma200_up() -> bool | None:
-        if sma200_arr is None: return None
+        if sma200_arr is None:
+            return None
         v = sma200_arr[-1]
         return bool(c_arr[-1] > v) if not np.isnan(v) else None
 
+
     def _current_rsi_low() -> bool | None:
-        if rsi_arr is None: return None
+        if rsi_arr is None:
+            return None
         v = rsi_arr[-1]
         return bool(v < 50) if not np.isnan(v) else None
 
@@ -167,11 +182,17 @@ def compute_outlook(df: pd.DataFrame) -> dict:
             m5  = (c_arr[idx + 5] - base) / base * 100
 
             # All-occurrences tallies
-            if f5:  up5  += 1; win_moves5.append(m5)
-            else:               loss_moves5.append(m5)
-            if f10: up10 += 1
-            if f20: up20 += 1
-            move5_sum += m5
+                        # All-occurrences tallies
+            if f5:
+                up5 += 1
+                win_moves5.append(m5)
+            else:
+                loss_moves5.append(m5)
+            if f10:
+                up10 += 1
+            if f20:
+                up20 += 1
+
 
             # Context match: SMA200 trend and RSI half must both agree with current
             trend_match = True
@@ -188,10 +209,16 @@ def compute_outlook(df: pd.DataFrame) -> dict:
 
             if trend_match and rsi_match:
                 ctx_count += 1
-                if f5:  ctx_up5 += 1; ctx_win_moves5.append(m5)
-                else:                  ctx_loss_moves5.append(m5)
-                if f10: ctx_up10 += 1
-                if f20: ctx_up20 += 1
+                if f5:
+                    ctx_up5 += 1
+                    ctx_win_moves5.append(m5)
+                else:
+                    ctx_loss_moves5.append(m5)
+                if f10:
+                    ctx_up10 += 1
+                if f20:
+                    ctx_up20 += 1
+
                 ctx_move5 += m5
 
         n = len(occurrences)
