@@ -15,6 +15,17 @@ describe("monthGrid", () => {
     expect(weeks[0].map((c) => c.date)).toEqual(["2025-12-28", "2025-12-29", "2025-12-30", "2025-12-31", "2026-01-01", "2026-01-02", "2026-01-03"]);
     expect(weeks[0][3].inMonth).toBe(false);
   });
+  it("wraps Sunday to the last column for Monday starts", () => {
+    const weeks = monthGrid(2026, 10, 1);
+    expect(weeks[0][0]).toEqual({ date: "2026-10-26", day: 26, inMonth: false });
+    expect(weeks[0][6]).toEqual({ date: "2026-11-01", day: 1, inMonth: true });
+    expect(weeks[5][0].date).toBe("2026-11-30");
+    expect(weeks.every((week) => week.length === 7)).toBe(true);
+  });
+  it("does not prepend a week when the first day is Monday", () => {
+    expect(monthGrid(2026, 5, 1)[0][0].date).toBe("2026-06-01");
+    expect(monthGrid(2026, 0, 1)[0][0].date).toBe("2025-12-29");
+  });
   it("handles a February in a leap year", () => {
     const days = monthGrid(2028, 1).flat().filter((c) => c.inMonth);
     expect(days.length).toBe(29);

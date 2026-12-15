@@ -1,8 +1,10 @@
+import { useState } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import type { PortfolioDividend } from "../../lib/api";
 import { groupByDate, isoDay, monthGrid } from "../../lib/calendar";
 import { rupees } from "../../lib/formatMoney";
 
+const WEEK_START_KEY = "stockveda.dividendCalendar.weekStart";
 const WEEKDAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 
@@ -20,6 +22,16 @@ interface Props {
 
 /** A month calendar. A day with a dividend is green and shows the amount; click a day to see who paid it. */
 export default function DividendCalendar({ year, month, dividends, selected, onSelect, onMonth, onJump, onToday }: Props) {
+  const [mondayFirst, setMondayFirst] = useState(() => {
+    try { return localStorage.getItem(WEEK_START_KEY) === "1"; }
+    catch { return false; }
+  });
+  function changeWeekStart(checked: boolean) {
+    setMondayFirst(checked);
+    try { localStorage.setItem(WEEK_START_KEY, checked ? "1" : "0"); }
+    catch { /* Keep the choice in memory when storage is unavailable. */ }
+  }
+  const weekdays = mondayFirst ? [...WEEKDAYS.slice(1), WEEKDAYS[0]] : WEEKDAYS;
   const byDate = groupByDate(dividends);
   const now = new Date();
   const today = isoDay(now.getFullYear(), now.getMonth(), now.getDate());
@@ -34,7 +46,7 @@ export default function DividendCalendar({ year, month, dividends, selected, onS
 
   return (
     <div className="flex-1 min-w-[300px]">
-      <div className="flex items-center gap-2 mb-3">
+      <div className="flex flex-wrap items-center gap-2 mb-3">
         <button className={nav} onClick={() => onMonth(-1)} title="Previous month"><ChevronLeft size={16} /></button>
         <select className={picker} value={month} onChange={(e) => onJump(year, Number(e.target.value))} aria-label="Month">
           {MONTHS.map((m, i) => <option key={m} value={i}>{m}</option>)}
@@ -44,15 +56,19 @@ export default function DividendCalendar({ year, month, dividends, selected, onS
         </select>
         <button className={nav} onClick={() => onMonth(1)} title="Next month"><ChevronRight size={16} /></button>
         <button onClick={onToday} className="px-2 py-1 text-xs font-semibold rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-50">Today</button>
+        <label className="flex items-center gap-1.5 text-xs text-slate-600 cursor-pointer">
+          <input type="checkbox" role="switch" checked={mondayFirst} onChange={(e) => changeWeekStart(e.target.checked)} />
+          Week starts on Monday
+        </label>
         <span className="ml-auto text-xs text-slate-500 tabular-nums">
           {monthRows.length > 0 ? `${rupees(monthTotal)} from ${monthRows.length} ${monthRows.length === 1 ? "payment" : "payments"}` : "No dividends this month"}
         </span>
       </div>
       <div className="grid grid-cols-7 gap-1 text-center text-[11px] font-medium text-slate-400 mb-1">
-        {WEEKDAYS.map((d) => <div key={d}>{d}</div>)}
+        {weekdays.map((d) => <div key={d}>{d}</div>)}
       </div>
       <div className="grid grid-cols-7 gap-1">
-        {monthGrid(year, month).flat().map((c) => {
+        {monthGrid(year, month, mondayFirst ? 1 : 0).flat().map((c) => {
           const paid = byDate.get(c.date);
           const total = paid?.reduce((sum, d) => sum + d.amount, 0) ?? 0;
           const isSelected = c.date === selected;
