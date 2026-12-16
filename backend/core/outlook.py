@@ -60,7 +60,6 @@ def compute_outlook(df: pd.DataFrame) -> dict:
     else:
         rsi_score = -2
 
-
     # MACD histogram: crossover or direction
     macd_score = 0.0
     if macd_hist_val is not None and macd_hist_prev is not None:
@@ -110,7 +109,6 @@ def compute_outlook(df: pd.DataFrame) -> dict:
     else:
         label = "Bearish"
 
-
     # ── Historical pattern win-rate stats ─────────────────────────────────────
     pattern_stats: list[dict] = []
     recent_pattern_funcs = list({h["pattern"] for h in recent_hits})
@@ -133,7 +131,6 @@ def compute_outlook(df: pd.DataFrame) -> dict:
             return None
         v = sma200_arr[-1]
         return bool(c_arr[-1] > v) if not np.isnan(v) else None
-
 
     def _current_rsi_low() -> bool | None:
         if rsi_arr is None:
@@ -182,7 +179,6 @@ def compute_outlook(df: pd.DataFrame) -> dict:
             m5  = (c_arr[idx + 5] - base) / base * 100
 
             # All-occurrences tallies
-                        # All-occurrences tallies
             if f5:
                 up5 += 1
                 win_moves5.append(m5)
@@ -192,7 +188,7 @@ def compute_outlook(df: pd.DataFrame) -> dict:
                 up10 += 1
             if f20:
                 up20 += 1
-
+            move5_sum += m5
 
             # Context match: SMA200 trend and RSI half must both agree with current
             trend_match = True
