@@ -5,10 +5,10 @@ export interface DayCell { date: string; day: number; inMonth: boolean }
 const pad = (n: number) => String(n).padStart(2, "0");
 export const isoDay = (year: number, month: number, day: number) => `${year}-${pad(month + 1)}-${pad(day)}`;
 
-/** Weeks of a month (Sunday first), padded with the neighbouring months' days so every week has seven cells. `month` is 0 to 11. */
-export function monthGrid(year: number, month: number): DayCell[][] {
+/** Weeks of a month (Sunday first by default), padded with the neighbouring months' days so every week has seven cells. `month` is 0 to 11. */
+export function monthGrid(year: number, month: number, weekStart: 0 | 1 = 0): DayCell[][] {
   const first = new Date(Date.UTC(year, month, 1));
-  const lead = first.getUTCDay();                          // days of the previous month shown before the 1st
+  const lead = (first.getUTCDay() - weekStart + 7) % 7; // days of the previous month shown before the 1st
   const length = new Date(Date.UTC(year, month + 1, 0)).getUTCDate();
   const cells: DayCell[] = [];
   for (let i = -lead; cells.length % 7 !== 0 || i < length; i++) {
